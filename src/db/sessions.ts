@@ -186,3 +186,23 @@ export function getHistory(sessionId: string, database: Database.Database = getD
   const session = getSessionById(sessionId, database);
   return session?.history ?? [];
 }
+
+export function touchSession(
+  sessionId: string,
+  updatedAt: number = Date.now(),
+  database: Database.Database = getDb()
+): Session {
+  const existing = getSessionById(sessionId, database);
+  if (!existing) {
+    throw new Error(`Session not found: ${sessionId}`);
+  }
+
+  database.prepare('UPDATE sessions SET updated_at = ? WHERE id = ?').run(updatedAt, sessionId);
+
+  const updated = getSessionById(sessionId, database);
+  if (!updated) {
+    throw new Error(`Session not found after timestamp update: ${sessionId}`);
+  }
+
+  return updated;
+}
